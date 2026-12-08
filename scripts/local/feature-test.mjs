@@ -159,13 +159,12 @@ check('6.4 成团后进入「待付齐」且算出均摊金额',
   `status=${conf.data?.status} share=${conf.data?.shareAmount} amount=${conf.data?.amount}`)
 const teamResv = conf.data.reservationId
 
-const pay1 = await api('POST', `/api/v1/teams/${teamId}/pay`, null, ct)
-check('6.5 队长支付后仍未占位（1/2 已付）',
-  pay1.code === 0 && pay1.data.allPaid === false && pay1.data.paidCount === 1, `paid=${pay1.data?.paidCount}/${pay1.data?.memberCount}`)
-
-const pay2 = await api('POST', `/api/v1/teams/${teamId}/pay`, null, ct2)
-check('6.6 全员付齐后成团并占用场地',
-  pay2.code === 0 && pay2.data.allPaid === true && pay2.data.status === 2, `allPaid=${pay2.data?.allPaid} status=${pay2.data?.status}`)
+const payments = await Promise.all([ct, ct2].map(token =>
+  api('POST', `/api/v1/teams/${teamId}/pay`, null, token)))
+check('6.5 并发付款中第一份入账后仍待付齐', payments.some(r =>
+  r.code === 0 && r.data.allPaid === false && r.data.paidCount === 1))
+check('6.6 另一份入账后付齐并成团', payments.some(r =>
+  r.code === 0 && r.data.allPaid === true && r.data.paidCount === 2 && r.data.status === 2))
 
 const teamResvStatus = await api('GET', `/api/v1/reservations/${teamResv}`, null, ct)
 check('6.7 成团预约单已确认(status=1)', teamResvStatus.code === 0 && teamResvStatus.data.status === 1,

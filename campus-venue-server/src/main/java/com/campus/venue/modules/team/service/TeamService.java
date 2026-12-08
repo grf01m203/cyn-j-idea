@@ -360,7 +360,12 @@ public class TeamService {
      */
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> pay(Long userId, Long teamId) {
-        Team team = mustGet(teamId);
+        // 先锁定队伍，再读取成员付款状态，避免并发付款各自只看见自己的更新。
+        Team team = teamMapper.selectOne(Wrappers.<Team>lambdaQuery()
+                .eq(Team::getId, teamId).last("FOR UPDATE"));
+        if (team == null) {
+            throw new BizException(ResultCode.NOT_FOUND, "拼场不存在");
+        }
         if (team.getStatus() != Status.TEAM_PENDING_PAY) {
             throw new BizException(ResultCode.WINDOWS_ERROR, "当前拼场不在待支付状态");
         }
