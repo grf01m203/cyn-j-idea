@@ -1,0 +1,7 @@
+flowchart LR
+S[学生浏览器] --> H[学生端 H5]
+M[管理员浏览器] --> V[管理端 Vue]
+H & V --> N[Nginx]
+N -->|API 和 WebSocket| B[Spring Boot]
+B --> D[(MySQL)]
+B --> O[文件存储 / OSS]

@@ -14,11 +14,13 @@
 campus-venue/                        # 交付包内 source/
 ├── README.md                        # 本文件：总入口、启动方式、验证证据
 ├── docs/
-│   ├── 架构设计规范文档.md / .docx     # 架构设计规范（17 章 + 附录，含架构图；docx 由 md 导出，版本 V1.1）
+│   ├── 架构设计规范文档.md / .docx     # 架构设计规范（17 章 + 附录，含架构图及 UML 图集；docx 由 md 导出，版本 V1.1）
 │   ├── tools/md2docx.py             # md → docx 转换脚本（修改 md 后重新导出 docx 用）
 │   ├── API.md                       # 接口契约（前后端唯一事实来源）
 │   ├── OSS存储集成.md                # 阿里云 OSS 文件存储接入说明与实测结论
 │   ├── git-协作指南.md               # 分支模型 / 提交规范 / PR 流程
+│   ├── uml/                         # 附录 D 图集，Mermaid 源码与 PNG
+│   ├── 用户手册.md                   # 学生端与管理端操作
 │   ├── assets/                      # 架构与部署拓扑图
 │   ├── sql/V1__init.sql             # 17 张表建表脚本（含 campus 专用账号）
 │   ├── sql/V2__seed.sql             # 角色/参数/场馆/场地/开放规则/演示账号

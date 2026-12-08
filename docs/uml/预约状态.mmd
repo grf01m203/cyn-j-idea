@@ -1,0 +1,19 @@
+stateDiagram-v2
+    state "0 待支付" as S0
+    state "1 已确认" as S1
+    state "2 已签到" as S2
+    state "3 已完成" as S3
+    state "4 已违约" as S4
+    state "5 已取消" as S5
+    state "6 已过期" as S6
+    state "7 临期取消" as S7
+    [*] --> S0
+    S0 --> S1: 支付占位成功
+    S0 --> S6: 超时或占位冲突
+    S0 --> S5: 取消
+    S1 --> S2: 核销
+    S2 --> S3: 履约完成
+    S1 --> S4: 超时未签到
+    S1 --> S5: 正常取消
+    S1 --> S7: 临期取消
+    [*] --> S1: 免费场地直接占位

@@ -1,0 +1,120 @@
+classDiagram
+    class SysUser {
+        BIGINT id
+        TINYINT status
+    }
+    class SysRole {
+        BIGINT id
+    }
+    class SysUserRole {
+        BIGINT id
+        BIGINT user_id
+        BIGINT role_id
+    }
+    SysUser "1" <-- "*" SysUserRole : user_id
+    SysRole "1" <-- "*" SysUserRole : role_id
+    class SysConfig {
+        BIGINT id
+    }
+    class OperLog {
+        BIGINT id
+        BIGINT user_id
+    }
+    SysUser "0..1" <-- "*" OperLog : user_id
+    class Venue {
+        BIGINT id
+        TINYINT status
+    }
+    class VenueCourt {
+        BIGINT id
+        BIGINT venue_id
+        TINYINT status
+    }
+    Venue "1" <-- "*" VenueCourt : venue_id
+    class VenueOpenRule {
+        BIGINT id
+        BIGINT court_id
+        TINYINT status
+    }
+    VenueCourt "1" <-- "*" VenueOpenRule : court_id
+    class Reservation {
+        BIGINT id
+        BIGINT user_id
+        BIGINT court_id
+        TINYINT status
+        BIGINT team_id
+        VARCHAR request_id
+    }
+    SysUser "1" <-- "*" Reservation : user_id
+    VenueCourt "1" <-- "*" Reservation : court_id
+    Team "0..1" <-- "*" Reservation : team_id
+    class ReservationSlot {
+        BIGINT id
+        BIGINT court_id
+        BIGINT reservation_id
+        TINYINT status
+    }
+    VenueCourt "1" <-- "*" ReservationSlot : court_id
+    Reservation "1" <-- "*" ReservationSlot : reservation_id
+    class ReservationMember {
+        BIGINT id
+        BIGINT reservation_id
+        BIGINT user_id
+    }
+    Reservation "1" <-- "*" ReservationMember : reservation_id
+    SysUser "1" <-- "*" ReservationMember : user_id
+    class Team {
+        BIGINT id
+        BIGINT court_id
+        BIGINT creator_id
+        TINYINT status
+        BIGINT reservation_id
+    }
+    VenueCourt "1" <-- "*" Team : court_id
+    SysUser "1" <-- "*" Team : creator_id
+    Reservation "0..1" <-- "*" Team : reservation_id
+    class TeamMember {
+        BIGINT id
+        BIGINT team_id
+        BIGINT user_id
+        TINYINT status
+        DECIMAL share_amount
+        TINYINT pay_status
+        DATETIME pay_time
+        DECIMAL share_amount
+        TINYINT pay_status
+        DATETIME pay_time
+    }
+    Team "1" <-- "*" TeamMember : team_id
+    SysUser "1" <-- "*" TeamMember : user_id
+    class WaitingQueue {
+        BIGINT id
+        BIGINT court_id
+        BIGINT user_id
+        TINYINT status
+        BIGINT reservation_id
+    }
+    VenueCourt "1" <-- "*" WaitingQueue : court_id
+    SysUser "1" <-- "*" WaitingQueue : user_id
+    Reservation "0..1" <-- "*" WaitingQueue : reservation_id
+    class CheckinRecord {
+        BIGINT id
+        BIGINT reservation_id
+        BIGINT user_id
+        BIGINT court_id
+    }
+    Reservation "1" <-- "*" CheckinRecord : reservation_id
+    SysUser "1" <-- "*" CheckinRecord : user_id
+    VenueCourt "1" <-- "*" CheckinRecord : court_id
+    class CreditLog {
+        BIGINT id
+        BIGINT user_id
+        BIGINT biz_id
+    }
+    SysUser "1" <-- "*" CreditLog : user_id
+    class Notification {
+        BIGINT id
+        BIGINT user_id
+        BIGINT biz_id
+    }
+    SysUser "1" <-- "*" Notification : user_id

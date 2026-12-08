@@ -15,7 +15,7 @@ from docx.shared import Cm, Pt, RGBColor
 HERE = os.path.dirname(os.path.abspath(__file__))
 MD = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..','架构设计规范文档.md')
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..','架构设计规范文档.docx')
-IMG = sys.argv[3] if len(sys.argv) > 3 else ''
+IMG = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(MD), 'assets', '架构与部署拓扑图.png')
 MD = os.path.abspath(MD); OUT = os.path.abspath(OUT)
 
 HEADING_MAP = {2: 1, 3: 2, 4: 3, 5: 4}   # md level -> docx heading level
@@ -275,6 +275,14 @@ def main():
                 flush_code()
             else:
                 code_buf.append(line.rstrip())
+            i += 1
+            continue
+
+        picture = re.fullmatch(r'!\[(.*?)\]\((.*?)\)', stripped)
+        if picture:
+            flush_para()
+            flush_table()
+            doc.add_picture(os.path.join(os.path.dirname(MD), picture.group(2)), width=Cm(16))
             i += 1
             continue
 

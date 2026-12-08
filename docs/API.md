@@ -193,3 +193,78 @@
 - OSS 未启用（`campus.oss.enabled=false` 或凭据缺失）时自动写本地 `data/upload`，返回 `/upload/**` 相对地址，接口行为不变。
 - OSS 对象键规则：`{prefix}{dir}/{yyyy-MM-dd}/{uuid}.{ext}`，默认前缀 `campus-venue/`。
 - 桶为 `public-read` 时 `url` 可直接访问；私有读请改用 `presign` 返回的临时地址。
+
+## 控制器路由索引
+
+68 个方法级接口 / 63 个路径（不计 WebSocket）。
+
+| 方法 | 路径 |
+|---|---|
+| GET | `/api/v1/admin/announcements` |
+| POST | `/api/v1/admin/announcements` |
+| DELETE | `/api/v1/admin/announcements/{id}` |
+| GET | `/api/v1/admin/configs/checkin-window` |
+| PUT | `/api/v1/admin/configs/checkin-window` |
+| POST | `/api/v1/admin/courts` |
+| DELETE | `/api/v1/admin/courts/{id}` |
+| PUT | `/api/v1/admin/courts/{id}` |
+| PUT | `/api/v1/admin/courts/{id}/rules` |
+| GET | `/api/v1/admin/open-rules` |
+| GET | `/api/v1/admin/queues` |
+| GET | `/api/v1/admin/reservations` |
+| GET | `/api/v1/admin/reservations/{id}` |
+| POST | `/api/v1/admin/reservations/{id}/release` |
+| GET | `/api/v1/admin/stat/heatmap` |
+| GET | `/api/v1/admin/stat/overview` |
+| GET | `/api/v1/admin/stat/trend` |
+| GET | `/api/v1/admin/teams` |
+| GET | `/api/v1/admin/teams/{id}` |
+| POST | `/api/v1/admin/teams/{id}/dissolve` |
+| GET | `/api/v1/admin/users` |
+| GET | `/api/v1/admin/users/export` |
+| DELETE | `/api/v1/admin/users/{id}` |
+| PUT | `/api/v1/admin/users/{id}/blacklist/clear` |
+| PUT | `/api/v1/admin/users/{id}/credit` |
+| PUT | `/api/v1/admin/users/{id}/status` |
+| POST | `/api/v1/admin/venues` |
+| DELETE | `/api/v1/admin/venues/{id}` |
+| PUT | `/api/v1/admin/venues/{id}` |
+| PUT | `/api/v1/auth/avatar` |
+| POST | `/api/v1/auth/login` |
+| POST | `/api/v1/auth/logout` |
+| GET | `/api/v1/auth/me` |
+| POST | `/api/v1/auth/register` |
+| POST | `/api/v1/checkin/code` |
+| GET | `/api/v1/checkin/records` |
+| POST | `/api/v1/checkin/scan` |
+| GET | `/api/v1/checkin/window` |
+| GET | `/api/v1/courts/{id}/slots` |
+| GET | `/api/v1/credit/logs` |
+| GET | `/api/v1/files/config` |
+| GET | `/api/v1/files/presign` |
+| POST | `/api/v1/files/upload` |
+| GET | `/api/v1/notifications` |
+| GET | `/api/v1/notifications/poll` |
+| POST | `/api/v1/notifications/read-all` |
+| GET | `/api/v1/notifications/unread-count` |
+| POST | `/api/v1/notifications/{id}/read` |
+| POST | `/api/v1/queues` |
+| GET | `/api/v1/queues/my` |
+| POST | `/api/v1/queues/{id}/cancel` |
+| POST | `/api/v1/queues/{id}/confirm` |
+| POST | `/api/v1/reservations` |
+| GET | `/api/v1/reservations/my` |
+| GET | `/api/v1/reservations/{id}` |
+| POST | `/api/v1/reservations/{id}/cancel` |
+| POST | `/api/v1/reservations/{id}/pay-mock` |
+| GET | `/api/v1/teams` |
+| POST | `/api/v1/teams` |
+| GET | `/api/v1/teams/{id}` |
+| POST | `/api/v1/teams/{id}/confirm` |
+| POST | `/api/v1/teams/{id}/dissolve` |
+| POST | `/api/v1/teams/{id}/join` |
+| POST | `/api/v1/teams/{id}/members/{memberId}/review` |
+| POST | `/api/v1/teams/{id}/pay` |
+| POST | `/api/v1/teams/{id}/quit` |
+| GET | `/api/v1/venues` |
+| GET | `/api/v1/venues/{id}/courts` |

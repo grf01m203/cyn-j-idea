@@ -1,0 +1,231 @@
+erDiagram
+    sys_user {
+        BIGINT id PK
+        VARCHAR username
+        VARCHAR password
+        VARCHAR nickname
+        VARCHAR student_no
+        VARCHAR phone
+        VARCHAR avatar
+        INT credit_score
+        INT violate_count
+        DATETIME blacklist_until
+        TINYINT status
+        DATETIME create_time
+        DATETIME update_time
+        TINYINT deleted
+    }
+    sys_role {
+        BIGINT id PK
+        VARCHAR role_code
+        VARCHAR role_name
+        VARCHAR remark
+        DATETIME create_time
+    }
+    sys_user_role {
+        BIGINT id PK
+        BIGINT user_id
+        BIGINT role_id
+        DATETIME create_time
+    }
+    sys_user ||..o{ sys_user_role : user_id
+    sys_role ||..o{ sys_user_role : role_id
+    sys_config {
+        BIGINT id PK
+        VARCHAR config_key
+        VARCHAR config_value
+        VARCHAR remark
+        DATETIME update_time
+    }
+    oper_log {
+        BIGINT id PK
+        BIGINT user_id
+        VARCHAR username
+        VARCHAR module
+        VARCHAR action
+        VARCHAR method
+        TEXT params
+        VARCHAR ip
+        BIGINT cost_ms
+        DATETIME create_time
+    }
+    sys_user |o..o{ oper_log : user_id
+    venue {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR address
+        TIME open_time
+        TIME close_time
+        VARCHAR phone
+        VARCHAR description
+        TINYINT status
+        DATETIME create_time
+        DATETIME update_time
+        TINYINT deleted
+    }
+    venue_court {
+        BIGINT id PK
+        BIGINT venue_id
+        VARCHAR name
+        VARCHAR type
+        INT capacity
+        DECIMAL price_per_hour
+        TINYINT status
+        DATETIME create_time
+        DATETIME update_time
+        TINYINT deleted
+    }
+    venue ||..o{ venue_court : venue_id
+    venue_open_rule {
+        BIGINT id PK
+        BIGINT court_id
+        TINYINT weekday
+        TIME start_time
+        TIME end_time
+        SMALLINT slot_minutes
+        SMALLINT max_duration
+        DECIMAL price
+        TINYINT status
+        DATETIME create_time
+        DATETIME update_time
+        TINYINT deleted
+    }
+    venue_court ||..o{ venue_open_rule : court_id
+    reservation {
+        BIGINT id PK
+        VARCHAR resv_no
+        BIGINT user_id
+        BIGINT court_id
+        DATE resv_date
+        DATETIME start_time
+        DATETIME end_time
+        SMALLINT start_slot
+        SMALLINT end_slot
+        SMALLINT slot_count
+        TINYINT status
+        TINYINT source
+        BIGINT team_id
+        DECIMAL amount
+        VARCHAR request_id
+        VARCHAR remark
+        DATETIME cancel_time
+        VARCHAR cancel_reason
+        DATETIME create_time
+        DATETIME update_time
+        TINYINT deleted
+    }
+    sys_user ||..o{ reservation : user_id
+    venue_court ||..o{ reservation : court_id
+    team |o..o{ reservation : team_id
+    reservation_slot {
+        BIGINT id PK
+        BIGINT court_id
+        DATE slot_date
+        SMALLINT slot_no
+        BIGINT reservation_id
+        TINYINT status
+        DATETIME create_time
+    }
+    venue_court ||..o{ reservation_slot : court_id
+    reservation ||..o{ reservation_slot : reservation_id
+    reservation_member {
+        BIGINT id PK
+        BIGINT reservation_id
+        BIGINT user_id
+        TINYINT is_leader
+        DATETIME arrive_time
+        DATETIME create_time
+    }
+    reservation ||..o{ reservation_member : reservation_id
+    sys_user ||..o{ reservation_member : user_id
+    team {
+        BIGINT id PK
+        BIGINT court_id
+        BIGINT creator_id
+        DATE resv_date
+        SMALLINT start_slot
+        SMALLINT end_slot
+        TINYINT max_members
+        TINYINT current_members
+        TINYINT status
+        BIGINT reservation_id
+        VARCHAR remark
+        DATETIME expire_time
+        DATETIME create_time
+        DATETIME update_time
+        TINYINT deleted
+    }
+    venue_court ||..o{ team : court_id
+    sys_user ||..o{ team : creator_id
+    reservation |o..o{ team : reservation_id
+    team_member {
+        BIGINT id PK
+        BIGINT team_id
+        BIGINT user_id
+        TINYINT status
+        TINYINT is_leader
+        DECIMAL share_amount
+        TINYINT pay_status
+        DATETIME pay_time
+        DATETIME join_time
+        DATETIME review_time
+        DATETIME create_time
+        DECIMAL share_amount
+        TINYINT pay_status
+        DATETIME pay_time
+    }
+    team ||..o{ team_member : team_id
+    sys_user ||..o{ team_member : user_id
+    waiting_queue {
+        BIGINT id PK
+        BIGINT court_id
+        BIGINT user_id
+        DATE resv_date
+        SMALLINT start_slot
+        SMALLINT end_slot
+        TINYINT status
+        DATETIME expire_time
+        BIGINT reservation_id
+        DATETIME create_time
+        DATETIME update_time
+    }
+    venue_court ||..o{ waiting_queue : court_id
+    sys_user ||..o{ waiting_queue : user_id
+    reservation |o..o{ waiting_queue : reservation_id
+    checkin_record {
+        BIGINT id PK
+        BIGINT reservation_id
+        BIGINT user_id
+        BIGINT court_id
+        DATETIME checkin_time
+        VARCHAR channel
+        VARCHAR ip
+        DATETIME create_time
+    }
+    reservation ||..o{ checkin_record : reservation_id
+    sys_user ||..o{ checkin_record : user_id
+    venue_court ||..o{ checkin_record : court_id
+    credit_log {
+        BIGINT id PK
+        BIGINT user_id
+        INT change_value
+        INT after_score
+        VARCHAR reason
+        VARCHAR biz_type
+        BIGINT biz_id
+        DATETIME create_time
+    }
+    sys_user ||..o{ credit_log : user_id
+    notification {
+        BIGINT id PK
+        BIGINT user_id
+        VARCHAR type
+        VARCHAR title
+        VARCHAR content
+        VARCHAR biz_type
+        BIGINT biz_id
+        TINYINT read_flag
+        DATETIME read_time
+        DATETIME create_time
+    }
+    sys_user ||..o{ notification : user_id
