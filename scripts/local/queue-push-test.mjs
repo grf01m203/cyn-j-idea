@@ -91,9 +91,17 @@ await api('POST', `/api/v1/queues/${second.data.id}/cancel`, null, laterToken)
 const confirm = await api('POST', `/api/v1/queues/${q.data.id}/confirm`, null, b.token)
 check('6. 学生B 确认递补生成待支付预约', confirm.code === 0 && confirm.data.needPay === true, `needPay=${confirm.data?.needPay} resv=${confirm.data?.resvNo}`)
 
+async function queuePayFlag() {
+  const mine = await api('GET', '/api/v1/queues/my', null, b.token)
+  return mine.data.find(item => item.id === q.data.id)?.canPay
+}
+check('待支付预约显示支付入口', await queuePayFlag() === true)
+
 // 5. B 支付 -> 占位
 const payB = await api('POST', `/api/v1/reservations/${confirm.data.reservationId}/pay-mock`, null, b.token)
 check('7. 学生B 支付后占位成功', payB.code === 0 && payB.data.status === 1, `status=${payB.data?.status}`)
+
+check('支付成功后关闭支付入口', await queuePayFlag() === false)
 
 const after = await api('GET', `/api/v1/courts/${courtId}/slots?date=${tomorrow}`, null, a.token)
 const occupied = (after.data?.slots || []).filter(s => s.slotNo >= w.startSlot && s.slotNo < w.endSlot).every(s => s.status === 1)

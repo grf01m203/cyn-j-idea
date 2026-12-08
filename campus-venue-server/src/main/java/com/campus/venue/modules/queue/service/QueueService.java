@@ -12,6 +12,7 @@ import com.campus.venue.modules.notice.service.NoticeService;
 import com.campus.venue.modules.queue.entity.WaitingQueue;
 import com.campus.venue.modules.queue.mapper.WaitingQueueMapper;
 import com.campus.venue.modules.reservation.entity.Reservation;
+import com.campus.venue.modules.reservation.mapper.ReservationMapper;
 import com.campus.venue.modules.reservation.service.ReservationService;
 import com.campus.venue.modules.reservation.service.SlotService;
 import com.campus.venue.modules.user.entity.SysUser;
@@ -45,6 +46,7 @@ public class QueueService {
     private final WaitingQueueMapper queueMapper;
     private final VenueCourtMapper venueCourtMapper;
     private final SysUserMapper sysUserMapper;
+    private final ReservationMapper reservationMapper;
     private final ReservationService reservationService;
     private final NoticeService noticeService;
     private final SysConfigService configService;
@@ -89,6 +91,15 @@ public class QueueService {
         List<WaitingQueue> list = queueMapper.selectList(Wrappers.<WaitingQueue>lambdaQuery()
                 .eq(WaitingQueue::getUserId, userId)
                 .orderByDesc(WaitingQueue::getId));
+        List<Long> linked = list.stream()
+                .filter(q -> q.getStatus() == Status.QUEUE_CONFIRMED && q.getReservationId() != null)
+                .map(WaitingQueue::getReservationId).distinct().toList();
+        java.util.Set<Long> payable = linked.isEmpty() ? java.util.Set.of() :
+                reservationMapper.selectList(Wrappers.<Reservation>lambdaQuery()
+                        .select(Reservation::getId)
+                        .in(Reservation::getId, linked)
+                        .eq(Reservation::getStatus, Status.RESV_PENDING_PAY))
+                        .stream().map(Reservation::getId).collect(Collectors.toSet());
         List<Map<String, Object>> result = new ArrayList<>();
         for (WaitingQueue q : list) {
             VenueCourt court = venueCourtMapper.selectById(q.getCourtId());
@@ -101,7 +112,8 @@ public class QueueService {
             map.put("position", ahead + 1);
             // 已生成待支付预约的候补：前端据此显示「去支付」
             map.put("reservationId", q.getReservationId());
-            map.put("canPay", q.getReservationId() != null && q.getStatus() == Status.QUEUE_CONFIRMED);
+            map.put("canPay", q.getStatus() == Status.QUEUE_CONFIRMED && q.getReservationId() != null
+                    && payable.contains(q.getReservationId()));
             result.add(map);
         }
         return result;

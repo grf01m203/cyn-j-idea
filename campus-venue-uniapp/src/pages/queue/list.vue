@@ -137,13 +137,8 @@ function resvIdOf(q) {
   return v === null || v === undefined || v === '' || Number(v) === 0 ? '' : v
 }
 
-/** 是否可去支付：已通知/已确认，且 canPay=true 或已生成预约 */
 function canPayOf(q) {
-  if (!q) return false
-  const s = Number(q.status)
-  if (s !== 1 && s !== 2) return false
-  const canPay = q.canPay === true || Number(q.canPay) === 1
-  return canPay || !!resvIdOf(q)
+  return Number(q.status) === 2 && !!resvIdOf(q) && Number(q.canPay) === 1
 }
 
 /** 操作区是否展示：等待中 / 已通知 / 可去支付 */
