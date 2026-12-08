@@ -114,11 +114,10 @@ public class QueueService {
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> confirm(Long userId, Long id) {
         WaitingQueue queue = mustGetOwned(userId, id);
-        if (queue.getStatus() != Status.QUEUE_NOTIFIED && queue.getStatus() != Status.QUEUE_WAITING) {
+        if (queue.getStatus() != Status.QUEUE_NOTIFIED) {
             throw new BizException(ResultCode.WINDOWS_ERROR, "当前候补状态不可确认");
         }
-        if (queue.getStatus() == Status.QUEUE_NOTIFIED && queue.getExpireTime() != null
-                && queue.getExpireTime().isBefore(LocalDateTime.now())) {
+        if (queue.getExpireTime() == null || !queue.getExpireTime().isAfter(LocalDateTime.now())) {
             throw new BizException(ResultCode.TIME_WINDOW, "递补确认已超时，机会已顺延");
         }
         Reservation resv = reservationService.createPending(userId, queue.getCourtId(), queue.getResvDate(),
@@ -178,8 +177,12 @@ public class QueueService {
         if (queue.getStatus() == Status.QUEUE_CONFIRMED) {
             throw new BizException(ResultCode.WINDOWS_ERROR, "已生成预约，请到我的预约中取消");
         }
+        boolean releaseOpportunity = queue.getStatus() == Status.QUEUE_NOTIFIED;
         queue.setStatus(Status.QUEUE_CANCELLED);
         queueMapper.updateById(queue);
+        if (releaseOpportunity) {
+            tryPromote(queue.getCourtId(), queue.getResvDate(), queue.getStartSlot(), queue.getEndSlot());
+        }
     }
 
     /**
@@ -214,7 +217,7 @@ public class QueueService {
         List<WaitingQueue> list = queueMapper.selectList(Wrappers.<WaitingQueue>lambdaQuery()
                 .eq(WaitingQueue::getStatus, Status.QUEUE_NOTIFIED)
                 .lt(WaitingQueue::getExpireTime, LocalDateTime.now())
-                .last("limit 100"));
+                .last("limit 100 FOR UPDATE"));
         for (WaitingQueue q : list) {
             q.setStatus(Status.QUEUE_EXPIRED);
             queueMapper.updateById(q);
@@ -262,7 +265,8 @@ public class QueueService {
     }
 
     private WaitingQueue mustGetOwned(Long userId, Long id) {
-        WaitingQueue queue = queueMapper.selectById(id);
+        WaitingQueue queue = queueMapper.selectOne(Wrappers.<WaitingQueue>lambdaQuery()
+                .eq(WaitingQueue::getId, id).last("FOR UPDATE"));
         if (queue == null) {
             throw new BizException(ResultCode.NOT_FOUND, "候补记录不存在");
         }

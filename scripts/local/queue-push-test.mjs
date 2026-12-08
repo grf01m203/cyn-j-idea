@@ -66,6 +66,14 @@ check('2. 学生A 支付成功，场地被占用', pay.code === 0 && pay.data.st
 const q = await api('POST', '/api/v1/queues', { courtId, resvDate: tomorrow, startSlot: w.startSlot, endSlot: w.endSlot }, b.token)
 check('3. 学生B 加入候补队列', q.code === 0, `queueId=${q.data?.id} position=${q.data?.position}`)
 
+const suffix = Date.now().toString(36)
+const later = await api('POST', '/api/v1/auth/register', {
+  username: 'wait' + suffix, password: '123456', nickname: '候补验收', studentNo: 'Q' + suffix
+})
+const laterToken = later.data.token
+const second = await api('POST', '/api/v1/queues',
+  { courtId, resvDate: tomorrow, ...w }, laterToken)
+
 // 3. A 取消 -> B 应收到推送
 messages.length = 0
 const cancel = await api('POST', `/api/v1/reservations/${resv.data.id}/cancel`, { reason: '候补递补验证' }, a.token)
@@ -74,6 +82,10 @@ await sleep(1500)
 const promoted = messages.find(m => m.type === 'QUEUE_PROMOTED')
 check('5. 学生B 实时收到 QUEUE_PROMOTED 推送', !!promoted,
   promoted ? `「${promoted.title}」${promoted.content?.slice(0, 30)}…` : `收到 ${messages.length} 条：${messages.map(m => m.type).join(',')}`)
+
+const notPromoted = await api('POST', `/api/v1/queues/${second.data.id}/confirm`, null, laterToken)
+check('未获递补通知的第二位仍须排队', notPromoted.code === 30009)
+await api('POST', `/api/v1/queues/${second.data.id}/cancel`, null, laterToken)
 
 // 4. B 确认 -> 生成待支付预约
 const confirm = await api('POST', `/api/v1/queues/${q.data.id}/confirm`, null, b.token)
